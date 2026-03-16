@@ -29,10 +29,13 @@ export const generateAndSaveDailyReport = async (date: Date) => {
 
   // Save to database with validation
   if (!weather || !prices) {
-    console.error("Missing mandatory data (weather/prices) for report generation:", { 
-      weather: !!weather, 
-      prices: !!prices
-    });
+    console.error(
+      "Missing mandatory data (weather/prices) for report generation:",
+      {
+        weather: !!weather,
+        prices: !!prices,
+      },
+    );
     throw new Error("Missing mandatory data for report generation");
   }
 
@@ -40,9 +43,9 @@ export const generateAndSaveDailyReport = async (date: Date) => {
     data: {
       date: targetDate,
       report: reportContent,
-      weather: weather,
-      prices: prices,
-      articles: articles,
+      weather: JSON.parse(JSON.stringify(weather)),
+      prices: JSON.parse(JSON.stringify(prices)),
+      articles: JSON.parse(JSON.stringify(articles)),
     },
   });
 
