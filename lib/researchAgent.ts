@@ -29,7 +29,7 @@ export const generateResearchReport = async (
     Data for the report:
     WEATHER: Temperature ${weather.temperature}°C, Humidity ${weather.humidity}%, Condition: ${weather.condition}
     MARKET PRICES: ${prices.length > 0 ? prices.map(p => `${p.commodity}: ₹${p.price}/${p.unit}`).join(', ') : 'Price data unavailable'}
-    RESEARCH ARTICLES: ${articles.length > 0 ? articles.map((a) => `- ${a.title}`).join("\n") : 'No new research articles found today.'}
+    RESEARCH ARTICLES (RSS): ${articles.length > 0 ? articles.map((a) => `- ${a.title} (${a.link})`).join("\n") : 'No new research articles found today via RSS.'}
     
     Include these sections exactly:
     Weather Impact

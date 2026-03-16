@@ -93,7 +93,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ report }) => {
             report.prices.map((item, idx) => (
               <div key={idx} className="bg-white p-3 rounded-lg border border-emerald-100 shadow-sm flex flex-col items-center justify-center text-center">
                 <span className="text-sm font-semibold text-emerald-800">{item?.name ?? 'Unknown'}</span>
-                <span className="text-lg font-black text-emerald-900">₹{item?.price ?? '--'}{item?.unit ?? ''}</span>
+                <span className="text-lg font-black text-emerald-900">{item?.price ?? '--'}{item?.unit ?? ''}</span>
                 <span className="text-[10px] text-emerald-500 uppercase">{item?.market ?? 'Local'} Market</span>
               </div>
             ))

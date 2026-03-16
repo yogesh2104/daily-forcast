@@ -29,23 +29,7 @@ export async function GET(req: NextRequest) {
 
     let report = await getReportForDate(targetDate);
 
-    // If report is missing and it's after 10AM, generate it asynchronously
-    if (!report && istHours >= 10) {
-      // Trigger generation without awaiting to prevent blocking the API
-      generateAndSaveDailyReport(targetDate).catch((err) => {
-        console.error("Async report generation failed:", err);
-      });
-
-      return NextResponse.json(
-        {
-          status: "generating",
-          message:
-            "Daily report is being generated. Please check back in a few seconds.",
-        },
-        { status: 202 },
-      );
-    }
-
+    // The API is now strictly read-only. Report generation is handled exclusively by the cron job.
     if (!report) {
       return NextResponse.json(
         { message: "Report not found for target date" },

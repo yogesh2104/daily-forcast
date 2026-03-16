@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from "axios";
 
 export interface WeatherData {
   temperature: number;
@@ -15,17 +15,18 @@ export const getWeatherData = async (): Promise<WeatherData> => {
   const fallbackData: WeatherData = {
     temperature: 28,
     humidity: 75,
-    condition: "data unavailable"
+    condition: "data unavailable",
   };
 
   if (!apiKey) {
-    console.error('OpenWeather API key is missing');
+    console.error("OpenWeather API key is missing");
     return fallbackData;
   }
 
   try {
     const response = await axios.get(url);
     const { current } = response.data;
+    console.log("current", current);
 
     return {
       temperature: current.temp,
@@ -33,7 +34,10 @@ export const getWeatherData = async (): Promise<WeatherData> => {
       condition: current.weather[0].description,
     };
   } catch (error: any) {
-    console.error('Error fetching weather data:', error.response?.status || error.message);
+    console.error(
+      "Error fetching weather data:",
+      error.response?.status || error.message,
+    );
     return fallbackData;
   }
 };

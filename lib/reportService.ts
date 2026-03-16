@@ -1,7 +1,7 @@
 import { prisma } from "./prisma";
 import { getWeatherData } from "./weatherAgent";
 import { getMandiPrices } from "./mandiAgent";
-import { crawlArticles } from "./crawler";
+import { fetchRSSArticles } from "./rssAgent";
 import { generateResearchReport } from "./researchAgent";
 import { startOfDay } from "date-fns";
 
@@ -21,7 +21,7 @@ export const generateAndSaveDailyReport = async (date: Date) => {
   const [weather, prices, articles] = await Promise.all([
     getWeatherData(),
     getMandiPrices(),
-    crawlArticles(),
+    fetchRSSArticles(),
   ]);
 
   // Generate research summary
