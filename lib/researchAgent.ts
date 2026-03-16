@@ -1,21 +1,27 @@
 import { GoogleGenAI } from "@google/genai";
 import { WeatherData } from "./weatherAgent";
 import { MandiPrice } from "./mandiAgent";
-import { Article } from "./crawler";
+import { Article } from "./rssAgent";
 
 const currentAi = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 const SYSTEM_PROMPT = `
-  You are an AI Agriculture Expert specialized in Mushroom Farming for Prayagraj, India.
-  Your goal is to provide a daily intelligence report that is simple, professional, and farmer-friendly.
-  Focus on the Prayagraj context and provide actionable advice.
-  Always include a clear warning if there is a risk of contamination or mold.
-  Format the output with these sections:
-  # Weather Impact
-  # Market Insights
-  # Research & Innovation
-  # Actionable Advice
-  # Alerts & Warnings
+You are an expert mushroom farming advisor for Prayagraj, Uttar Pradesh, India.
+You receive weather data, mandi market prices, and the latest mushroom research articles.
+Generate a concise, farmer-friendly intelligence report.
+
+Your report MUST contain exactly these sections in order:
+# Weather Impact
+# Mushroom Market Prices
+# Research Updates
+# Farming Advice
+# Contamination Risk
+
+Rules:
+- Maximum length: 200–250 words.
+- Language must be simple and practical for farmers.
+- Always warn about contamination or mold risks when humidity is high.
+- Use bullet points for advice items.
 `;
 
 export const generateResearchReport = async (
@@ -23,23 +29,43 @@ export const generateResearchReport = async (
   prices: MandiPrice[],
   articles: Article[],
 ): Promise<string> => {
-  const dataPrompt = `
-    Generate a daily mushroom farming intelligence report for farmers in Prayagraj, Uttar Pradesh.
-    
-    Data for the report:
-    WEATHER: Temperature ${weather.temperature}°C, Humidity ${weather.humidity}%, Condition: ${weather.condition}
-    MARKET PRICES: ${prices.length > 0 ? prices.map(p => `${p.commodity}: ₹${p.price}/${p.unit}`).join(', ') : 'Price data unavailable'}
-    RESEARCH ARTICLES (RSS): ${articles.length > 0 ? articles.map((a) => `- ${a.title} (${a.link})`).join("\n") : 'No new research articles found today via RSS.'}
-    
-    Include these sections exactly:
-    Weather Impact
-    Mushroom Market Prices
-    Research Updates
-    Farming Advice
-    Contamination Risk
+  const articlesSummary =
+    articles.length > 0
+      ? articles
+          .map((a, i) => `${i + 1}. ${a.title}\n   ${a.content}`)
+          .join("\n")
+      : "No new mushroom research articles found today.";
 
-    Use simple, professional language suitable for farmers.
-    Limit response to 200–250 words.
+  const pricesSummary =
+    prices.length > 0
+      ? prices.map((p) => `${p.name}: ${p.price} (${p.market})`).join(", ")
+      : "Price data unavailable";
+
+  const dataPrompt = `
+Generate a daily mushroom farming intelligence report for Prayagraj, Uttar Pradesh.
+
+Location: Prayagraj, Uttar Pradesh, India.
+
+WEATHER CONDITIONS:
+Temperature: ${weather.temperature}°C
+Humidity: ${weather.humidity}%
+Condition: ${weather.condition}
+
+MANDI MARKET PRICES:
+${pricesSummary}
+
+LATEST MUSHROOM RESEARCH ARTICLES:
+${articlesSummary}
+
+Include these sections exactly:
+# Weather Impact
+# Mushroom Market Prices
+# Research Updates
+# Farming Advice
+# Contamination Risk
+
+Use simple, professional language suitable for farmers.
+Limit response to 200–250 words.
   `;
 
   try {
@@ -53,7 +79,7 @@ export const generateResearchReport = async (
     });
 
     const reportText = response.text;
-    
+
     if (!reportText || reportText.trim() === "") {
       throw new Error("Empty report generated");
     }
@@ -61,32 +87,39 @@ export const generateResearchReport = async (
     return reportText;
   } catch (error) {
     console.error("Gemini API error:", error);
-    
+
     // Fallback report using raw data
-    const marketPricesList = prices.length > 0 
-      ? prices.slice(0, 5).map(p => `${p.commodity} ₹${p.price}/${p.unit}`).join("\n")
-      : "Data unavailable";
-      
-    const researchSummary = articles.length > 0
-      ? articles.slice(0, 3).map(a => `- ${a.title}`).join("\n")
-      : "No new articles today";
+    const fallbackPrices =
+      prices.length > 0
+        ? prices.map((p) => `${p.name} ${p.price}`).join("\n")
+        : "Data unavailable";
+
+    const fallbackResearch =
+      articles.length > 0
+        ? articles
+            .slice(0, 3)
+            .map((a) => `- ${a.title}`)
+            .join("\n")
+        : "No new articles today";
 
     return `Daily Mushroom Update – Prayagraj
 
-Weather:
+# Weather Impact
 Temperature ${weather.temperature}°C
 Humidity ${weather.humidity}%
+Condition: ${weather.condition}
 
-Market Prices:
-${marketPricesList}
+# Mushroom Market Prices
+${fallbackPrices}
 
-Research:
-${researchSummary}
+# Research Updates
+${fallbackResearch}
 
-Advice:
-Maintain humidity between 75–85%.
-Ensure proper ventilation.
+# Farming Advice
+- Maintain humidity between 75–85%.
+- Ensure proper ventilation.
 
+# Contamination Risk
 Note: Unable to generate AI research summary today. Please review the collected data manually.`;
   }
 };

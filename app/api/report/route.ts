@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
 
     let targetDate: Date;
 
-    // Target time is now 10AM IST (16:00)
+    // Target time is now 10AM IST (10:00)
     if (istHours < 10) {
       // Before 10AM IST, show yesterday's report
       targetDate = subDays(istDate, 1);
@@ -27,7 +27,8 @@ export async function GET(req: NextRequest) {
       targetDate = istDate;
     }
 
-    let report = await getReportForDate(targetDate);
+    // const report = await getReportForDate(targetDate);
+    const report = await generateAndSaveDailyReport(targetDate);
 
     // The API is now strictly read-only. Report generation is handled exclusively by the cron job.
     if (!report) {

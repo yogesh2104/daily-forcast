@@ -147,7 +147,7 @@ export const ReportView: React.FC<ReportViewProps> = ({ report }) => {
 
       <footer className="mt-8 pt-6 border-t border-emerald-50 flex items-center gap-3 text-emerald-600 italic text-xs">
         <Info size={14} />
-        <p>This report is generated daily at 10 PM IST based on live market and weather data.</p>
+        <p>This report is generated daily at 10 AM IST based on live market and weather data.</p>
       </footer>
     </div>
   );
